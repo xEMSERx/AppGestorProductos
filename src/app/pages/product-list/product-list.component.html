@@ -1,7 +1,74 @@
 <mat-drawer-container class="drawer-container" autosize [hasBackdrop]="false">
 
-    <!-- PANEL LATERAL DESPLEGABLE (DRAWER) DEL CARRITO -->
-    <mat-drawer #drawer position="end" mode="over" class="cart-drawer">
+    <!-- PANEL LATERAL IZQUIERDO: DETALLE COMPLETO DEL PRODUCTO -->
+    <mat-drawer #detailDrawer position="start" mode="over" class="side-drawer detail-drawer">
+        <div class="drawer-header">
+            <div class="drawer-title detail-title">
+                <mat-icon>info</mat-icon>
+                <h3>Detalle del Producto</h3>
+            </div>
+            <button mat-icon-button (click)="detailDrawer.close()" title="Cerrar">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+
+        <div class="detail-body" *ngIf="selectedProduct">
+            <div class="detail-thumb">
+                <mat-icon>{{ getCategoryIcon(selectedProduct.category) }}</mat-icon>
+            </div>
+
+            <span class="detail-category">{{ selectedProduct.category }}</span>
+            <h2 class="detail-name">{{ selectedProduct.name }}</h2>
+
+            <div class="detail-price-box">
+                <span class="detail-price-ars">{{ selectedProduct.price | customCurrency }}</span>
+                <span class="detail-price-usd">
+                    <ng-container *ngIf="exchangeRate > 0">
+                        {{ (selectedProduct.price / exchangeRate) | customCurrency:'USD' }}
+                    </ng-container>
+                    <ng-container *ngIf="exchangeRate === 0">Cargando USD...</ng-container>
+                </span>
+            </div>
+
+            <div class="detail-description">
+                <span class="detail-section-label">Descripción</span>
+                <p>{{ selectedProduct.description || 'Sin descripción disponible' }}</p>
+            </div>
+
+            <!-- Datos internos de inventario: solo visibles para ADMIN -->
+            <div class="detail-meta" *ngIf="authService.isAdmin()">
+                <div class="meta-row">
+                    <span>ID de registro:</span>
+                    <strong>{{ selectedProduct.id }}</strong>
+                </div>
+                <div class="meta-row">
+                    <span>Stock disponible:</span>
+                    <strong>{{ selectedProduct.stock }} unidades</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="drawer-footer" *ngIf="selectedProduct">
+            <div class="drawer-footer-actions">
+                <button mat-raised-button class="checkout-btn" (click)="addToCart(selectedProduct)">
+                    <mat-icon>add_shopping_cart</mat-icon> Agregar al Carrito
+                </button>
+
+                <button mat-stroked-button color="primary" *ngIf="authService.isAdmin()"
+                    [routerLink]="['/products/edit', selectedProduct.id]">
+                    <mat-icon>edit</mat-icon> Editar Producto
+                </button>
+
+                <button mat-stroked-button color="warn" *ngIf="authService.isAdmin()"
+                    (click)="deleteProduct(selectedProduct.id!, detailDrawer)">
+                    <mat-icon>delete</mat-icon> Eliminar Producto
+                </button>
+            </div>
+        </div>
+    </mat-drawer>
+
+    <!-- PANEL LATERAL DERECHO: CARRITO -->
+    <mat-drawer #drawer position="end" mode="over" class="side-drawer cart-drawer">
         <div class="drawer-header">
             <div class="drawer-title">
                 <mat-icon>shopping_cart</mat-icon>
@@ -12,19 +79,18 @@
             </button>
         </div>
 
-        <!-- Lista de productos en el carrito -->
         <div class="cart-items-list" *ngIf="cartItems.length > 0">
             <div class="cart-item" *ngFor="let item of cartItems">
                 <div class="cart-item-info">
-                    <span class="cart-item-name">{{item.product.name}}</span>
-                    <span class="cart-item-category">{{item.product.category}}</span>
-                    <span class="cart-item-price">{{item.product.price | customCurrency}}</span>
+                    <span class="cart-item-name">{{ item.product.name }}</span>
+                    <span class="cart-item-category">{{ item.product.category }}</span>
+                    <span class="cart-item-price">{{ item.product.price | customCurrency }}</span>
                 </div>
                 <div class="cart-item-actions">
                     <button mat-icon-button (click)="updateQuantity(item.product.id!, -1)">
                         <mat-icon>remove</mat-icon>
                     </button>
-                    <span class="item-quantity">{{item.quantity}}</span>
+                    <span class="item-quantity">{{ item.quantity }}</span>
                     <button mat-icon-button (click)="updateQuantity(item.product.id!, 1)">
                         <mat-icon>add</mat-icon>
                     </button>
@@ -35,17 +101,15 @@
             </div>
         </div>
 
-        <!-- Carrito Vacío -->
         <div class="cart-empty" *ngIf="cartItems.length === 0">
             <mat-icon class="empty-icon">remove_shopping_cart</mat-icon>
             <p>Tu carrito está vacío</p>
         </div>
 
-        <!-- Pie del Drawer: Total, Finalizar Compra y Vaciar -->
         <div class="drawer-footer" *ngIf="cartItems.length > 0">
             <div class="total-row">
                 <span>Total:</span>
-                <span class="total-price">{{cartTotalPrice | customCurrency}}</span>
+                <span class="total-price">{{ cartTotalPrice | customCurrency }}</span>
             </div>
 
             <div class="drawer-footer-actions">
@@ -59,7 +123,7 @@
         </div>
     </mat-drawer>
 
-    <!-- CONTENIDO PRINCIPAL: LISTA DE PRODUCTOS -->
+    <!-- CONTENIDO PRINCIPAL: LISTA MINIMALISTA TIPO MERCADO LIBRE -->
     <mat-drawer-content>
         <div class="container">
             <div class="header-controls">
@@ -70,13 +134,11 @@
                 </mat-form-field>
 
                 <div class="header-actions">
-                    <!-- Botón Agregar Producto: Solo visible para ADMIN -->
                     <button mat-raised-button color="primary" routerLink="/products/new" *ngIf="authService.isAdmin()">
                         <mat-icon>add</mat-icon> Agregar Producto
                     </button>
 
-                    <!-- Botón para abrir el Carrito (Visible para todos) -->
-                    <button mat-raised-button class="cart-toggle-btn" (click)="drawer.toggle()">
+                    <button mat-raised-button class="cart-toggle-btn" (click)="detailDrawer.close(); drawer.toggle()">
                         <mat-icon [matBadge]="cartTotalCount" [matBadgeHidden]="cartTotalCount === 0"
                             matBadgeColor="warn">shopping_cart</mat-icon>
                         <span>Carrito</span>
@@ -90,7 +152,7 @@
                 <p>Cargando productos...</p>
             </div>
 
-            <!-- 2. Estado de Error con botón para Reintentar -->
+            <!-- 2. Estado de Error -->
             <div class="state-card error-card" *ngIf="hasError">
                 <mat-icon class="state-icon" color="warn">error_outline</mat-icon>
                 <p>{{ errorMessage }}</p>
@@ -100,78 +162,41 @@
             </div>
 
             <!-- 3. Estado Vacío (sin productos en la API) -->
-            <div class="state-card empty-card" *ngIf="!isLoading && !hasError && products.data.length === 0">
+            <div class="state-card empty-card" *ngIf="!isLoading && !hasError && allProducts.length === 0">
                 <mat-icon class="state-icon">inventory_2</mat-icon>
                 <p>No se encontraron productos registrados en el inventario.</p>
             </div>
 
-            <!-- 4. La Tabla (Visible solo cuando no está cargando ni hay error y hay datos) -->
-            <table mat-table [dataSource]="products" class="mat-elevation-z8"
-                *ngIf="!isLoading && !hasError && products.data.length > 0">
+            <!-- 4. Sin coincidencias en la búsqueda -->
+            <div class="state-card empty-card"
+                *ngIf="!isLoading && !hasError && allProducts.length > 0 && filteredProducts.length === 0">
+                <mat-icon class="state-icon">search_off</mat-icon>
+                <p>No se encontraron productos que coincidan con la búsqueda.</p>
+            </div>
 
-                <ng-container matColumnDef="id">
-                    <th mat-header-cell *matHeaderCellDef> ID </th>
-                    <td mat-cell *matCellDef="let element"> {{element.id}} </td>
-                </ng-container>
+            <!-- 5. Lista Minimalista tipo Mercado Libre -->
+            <div class="products-list" *ngIf="!isLoading && !hasError && filteredProducts.length > 0">
+                <div class="product-card" *ngFor="let product of filteredProducts"
+                    (click)="openDetail(product, detailDrawer, drawer)">
 
-                <ng-container matColumnDef="name">
-                    <th mat-header-cell *matHeaderCellDef> Nombre </th>
-                    <td mat-cell *matCellDef="let element"> {{element.name}} </td>
-                </ng-container>
+                    <div class="product-thumb">
+                        <mat-icon>{{ getCategoryIcon(product.category) }}</mat-icon>
+                    </div>
 
-                <ng-container matColumnDef="price">
-                    <th mat-header-cell *matHeaderCellDef> Precio ($) </th>
-                    <td mat-cell *matCellDef="let element"> {{element.price | customCurrency}} </td>
-                </ng-container>
+                    <div class="product-main-info">
+                        <h3 class="product-name">{{ product.name }}</h3>
+                        <span class="product-price">{{ product.price | customCurrency }}</span>
+                    </div>
 
-                <ng-container matColumnDef="priceUsd">
-                    <th mat-header-cell *matHeaderCellDef> Precio (USD) </th>
-                    <td mat-cell *matCellDef="let element">
-                        <span *ngIf="exchangeRate > 0">{{(element.price / exchangeRate) | customCurrency:'USD'}}</span>
-                        <span *ngIf="exchangeRate === 0">Cargando...</span>
-                    </td>
-                </ng-container>
-
-                <ng-container matColumnDef="stock">
-                    <th mat-header-cell *matHeaderCellDef> Stock </th>
-                    <td mat-cell *matCellDef="let element"> {{element.stock}} </td>
-                </ng-container>
-
-                <ng-container matColumnDef="category">
-                    <th mat-header-cell *matHeaderCellDef> Categoría </th>
-                    <td mat-cell *matCellDef="let element"> {{element.category}} </td>
-                </ng-container>
-
-                <ng-container matColumnDef="actions">
-                    <th mat-header-cell *matHeaderCellDef> Acciones </th>
-                    <td mat-cell *matCellDef="let element">
-                        <!-- Botón Agregar al Carrito: Visible para ambos roles -->
-                        <button mat-icon-button class="add-cart-btn" (click)="addToCart(element)"
-                            title="Agregar al Carrito">
+                    <div class="product-card-actions">
+                        <button mat-icon-button class="add-cart-btn"
+                            (click)="addToCart(product); $event.stopPropagation()" title="Agregar al Carrito">
                             <mat-icon>add_shopping_cart</mat-icon>
                         </button>
-                        <!-- Botones Editar y Eliminar: Solo ADMIN -->
-                        <button mat-icon-button color="primary" [routerLink]="['/products/edit', element.id]"
-                            *ngIf="authService.isAdmin()" title="Editar">
-                            <mat-icon>edit</mat-icon>
-                        </button>
-                        <button mat-icon-button color="warn" (click)="deleteProduct(element.id)"
-                            *ngIf="authService.isAdmin()" title="Eliminar">
-                            <mat-icon>delete</mat-icon>
-                        </button>
-                    </td>
-                </ng-container>
-
-                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-
-                <!-- Mensaje cuando el filtro de búsqueda no encuentra resultados -->
-                <tr class="mat-row" *matNoDataRow>
-                    <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
-                        No se encontraron productos que coincidan con la búsqueda.
-                    </td>
-                </tr>
-            </table>
+                        <mat-icon class="chevron-icon">chevron_right</mat-icon>
+                    </div>
+                </div>
+            </div>
         </div>
     </mat-drawer-content>
 </mat-drawer-container>

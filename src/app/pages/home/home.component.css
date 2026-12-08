@@ -1,0 +1,95 @@
+.home-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    width: 100%;
+    padding: 40px 24px;
+    box-sizing: border-box;
+    background: linear-gradient(135deg, #24001e 0%, #4e0041 100%);
+}
+
+.hero-card {
+    width: 100%;
+    max-width: 1120px;
+    color: #fdf7fc;
+    text-align: center;
+}
+
+.hero-icon {
+    font-size: 72px;
+    width: 72px;
+    height: 72px;
+    color: #f59622;
+    margin-bottom: 16px;
+}
+
+h1 {
+    margin: 0 0 14px 0;
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    font-weight: 500;
+    color: white;
+}
+
+.subtitle {
+    max-width: 680px;
+    margin: 0 auto 48px auto;
+    font-size: 1.15rem;
+    color: rgba(255, 255, 255, 0.78);
+    line-height: 1.6;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.feature-item {
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 32px 24px;
+}
+
+.feature-item mat-icon {
+    font-size: 36px;
+    width: 36px;
+    height: 36px;
+    color: #ffba66;
+    margin-bottom: 14px;
+}
+
+.feature-item h3 {
+    margin: 0 0 10px 0;
+    font-size: 1.25rem;
+    color: white;
+}
+
+.feature-item p {
+    margin: 0;
+    font-size: 0.98rem;
+    color: rgba(255, 255, 255, 0.72);
+    line-height: 1.55;
+}
+
+.hero-actions {
+    display: flex;
+    justify-content: center;
+}
+
+.cta-btn {
+    padding: 12px 42px !important;
+    font-size: 17px !important;
+    height: auto !important;
+}
+
+button[color="primary"] {
+    background-color: #f59622 !important;
+    color: #190015 !important;
+}
+
+button[color="primary"]:hover {
+    background-color: #d97d0d !important;
+}

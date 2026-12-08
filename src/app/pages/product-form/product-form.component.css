@@ -2,14 +2,14 @@
     max-width: 500px;
     margin: 40px auto;
     padding: 30px 25px;
-    background-color: #2b2b3d;
+    background-color: #4e0041;
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.15);
 }
 
 h2 {
-    color: #1976d2;
+    color: #f59622;
     text-align: center;
     margin-top: 0;
     margin-bottom: 30px;
@@ -29,11 +29,12 @@ h2 {
 }
 
 button[color="primary"] {
-    background-color: #1976d2 !important;
+    background-color: #f59622 !important;
+    color: #190015 !important;
 }
 
 button[color="primary"]:hover {
-    background-color: #1565c0 !important;
+    background-color: #d97d0d !important;
 }
 
 button[color="warn"] {

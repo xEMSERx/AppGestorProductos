@@ -4,13 +4,13 @@ import { CommonModule } from '@angular/common';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-
+import { RouterLink } from '@angular/router';
 import { AuthService } from './services/auth.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, MatToolbarModule, MatButtonModule, MatIconModule, CommonModule],
+  imports: [RouterOutlet, MatToolbarModule, MatButtonModule, MatIconModule, CommonModule, RouterLink],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
@@ -23,5 +23,13 @@ export class AppComponent {
   logout(): void {
     this.authService.logout(); // Borra el token del localStorage
     this.router.navigate(['/login']); // Te patea al login
+  }
+
+  isHomePage(): boolean {
+    return this.router.url === '/';
+  }
+
+  isLoginPage(): boolean {
+    return this.router.url === '/login';
   }
 }

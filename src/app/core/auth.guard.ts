@@ -18,4 +18,16 @@ export const authGuard: CanActivateFn = (route, state) => {
   }
 
   return true; // 3. En cualquier otro caso, tiene permiso
+}
+
+export const guestGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  if (authService.isAuthenticated()) { // Si ya hay sesión activa, lo devuelve a productos
+    router.navigate(['/products']);
+    return false;
+  }
+
+  return true; // Si no está logueado, puede ver el login
 };

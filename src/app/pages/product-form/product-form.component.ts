@@ -33,7 +33,8 @@ export class ProductFormComponent implements OnInit {
       name: ['', Validators.required],
       price: [0, [Validators.required, Validators.min(1)]],
       stock: [0, [Validators.required, Validators.min(0)]],
-      category: ['', Validators.required]
+      category: ['', Validators.required],
+      description: ['']
     });
 
     this.productId = this.route.snapshot.paramMap.get('id'); // 2. Revisamos si la URL trae un ID (ej: /products/edit/1)

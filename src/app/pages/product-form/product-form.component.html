@@ -44,6 +44,13 @@
             </mat-error>
         </mat-form-field>
 
+        <!-- 5. Campo Descripción -->
+        <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+            <mat-label>Descripción</mat-label>
+            <textarea matInput formControlName="description" rows="3"
+                placeholder="Ej. Switch red, retroiluminación RGB..."></textarea>
+        </mat-form-field>
+
         <!-- Botones de Acción -->
         <div class="button-group">
             <button mat-raised-button color="primary" type="submit" [disabled]="productForm.invalid || isSaving">

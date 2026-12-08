@@ -1,5 +1,5 @@
-<mat-toolbar color="primary">
-  <span>Gestor de Productos</span>
+<mat-toolbar color="primary" *ngIf="!isHomePage()">
+  <span routerLink="/" style="cursor: pointer;">Gestor de Productos</span>
 
   <span class="spacer"></span> <!-- Este espaciador empuja el botón hacia la derecha -->
 
@@ -16,6 +16,6 @@
   </button>
 </mat-toolbar>
 
-<main style="padding: 20px;">
+<main [style.padding]="(isHomePage() || isLoginPage()) ? '0' : '20px'">
   <router-outlet></router-outlet>
 </main>

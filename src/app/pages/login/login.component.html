@@ -1,24 +1,48 @@
 <div class="login-container">
-    <div class="login-card">
-        <h2>Iniciar Sesión</h2>
+    <div class="login-wrapper">
+        <!-- Columna izquierda: Identidad y bienvenida -->
+        <div class="login-brand">
+            <mat-icon class="brand-icon">admin_panel_settings</mat-icon>
+            <h1>Bienvenido de nuevo</h1>
+            <p class="brand-text">
+                Iniciá sesión para administrar el inventario de productos o explorar el catálogo con tu carrito de
+                compras.
+            </p>
+            <div class="brand-badges">
+                <span><mat-icon>verified_user</mat-icon> Acceso por roles</span>
+                <span><mat-icon>sync</mat-icon> Datos en tiempo real</span>
+            </div>
+        </div>
 
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-            <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
-                <mat-label>Usuario</mat-label>
-                <input matInput formControlName="username" placeholder="">
-            </mat-form-field>
+        <!-- Columna derecha: Formulario -->
+        <div class="login-form-section">
+            <h2>Iniciar Sesión</h2>
 
-            <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
-                <mat-label>Contraseña</mat-label>
-                <input matInput formControlName="password" type="password" placeholder="">
-            </mat-form-field>
+            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+                <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+                    <mat-label>Usuario</mat-label>
+                    <mat-icon matPrefix>person</mat-icon>
+                    <input matInput formControlName="username" placeholder="">
+                </mat-form-field>
 
-            <!-- Mensaje de error -->
-            <p *ngIf="errorMsg" class="error-text">{{ errorMsg }}</p>
+                <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+                    <mat-label>Contraseña</mat-label>
+                    <mat-icon matPrefix>lock</mat-icon>
+                    <input matInput formControlName="password" [type]="hidePassword ? 'password' : 'text'"
+                        placeholder="">
+                    <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword"
+                        [attr.aria-label]="'Mostrar contraseña'">
+                        <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                    </button>
+                </mat-form-field>
 
-            <button mat-raised-button color="primary" type="submit" class="full-width" [disabled]="loginForm.invalid">
-                Ingresar
-            </button>
-        </form>
+                <p *ngIf="errorMsg" class="error-text">{{ errorMsg }}</p>
+
+                <button mat-raised-button color="primary" type="submit" class="full-width submit-btn"
+                    [disabled]="loginForm.invalid">
+                    Ingresar
+                </button>
+            </form>
+        </div>
     </div>
 </div>
